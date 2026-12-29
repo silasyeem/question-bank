@@ -1,21 +1,30 @@
 const assert = require('node:assert/strict');
+const { mkdirSync } = require('node:fs');
 const { resolve, join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
-async function run(folder) {
+async function run(folder, site = pathToFileURL(join(folder, 'index.html')).href) {
+  mkdirSync(folder, {recursive:true});
+  const base = new URL('.', site).href;
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 850 } });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('request', r => {
-      if (!/^(file|blob|data):/.test(r.url())) errors.push('External request ' + r.url());
+      if (!r.url().startsWith(base) && !/^(blob|data):/.test(r.url())) errors.push('External request ' + r.url());
     });
-    page.setDefaultTimeout(8000);
-    await page.goto(pathToFileURL(join(folder, 'index.html')).href);
+    page.on('response', r => {
+      if (r.status() >= 400) errors.push(r.status() + ' ' + r.url());
+    });
+    page.setDefaultTimeout(site.startsWith('file:') ? 8000 : 25000);
+    await page.goto(site);
     const cards = page.locator('article[data-id]');
     assert.equal(await cards.count(), 3);
+    const crops = page.locator('article .preview img');
+    assert.equal(await crops.count(), 5);
+    await crops.evaluateAll(images => Promise.all(images.map(i => { i.loading = 'eager'; return i.decode(); })));
     await page.locator('#review').selectOption('warnings');
     assert.equal(await cards.count(), 2);
     await page.click('#reset');
@@ -49,10 +58,10 @@ async function run(folder) {
     await page.click('#clear');
     assert(await page.locator('#student').isDisabled());
     assert.deepEqual(errors, []);
-    console.log('Offline search, filters, SVG, part selection, reorder, persistence and both downloads passed.');
+    console.log('Search, filters, images, SVG, part selection, reorder, persistence and both downloads passed.');
   } finally {
     await browser.close();
   }
 }
 
-run(resolve(process.argv[2])).catch(error => { console.error(error); process.exitCode = 1; });
+run(resolve(process.argv[2]), process.argv[3]).catch(error => { console.error(error); process.exitCode = 1; });
