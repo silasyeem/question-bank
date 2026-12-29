@@ -2,6 +2,8 @@
 
 Turn your PDF exam papers into a searchable question bank. Choose the questions you want and download an editable Word worksheet, with a separate answer copy for teachers.
 
+[**Try the demo**](https://silasyeem.com/questionbank) with sample questions. You can make a worksheet and download both Word copies without installing anything.
+
 ## 1. Set up once
 
 You’ll need the **ChatGPT desktop app** with access to local folders and skills.
