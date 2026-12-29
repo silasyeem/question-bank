@@ -1,10 +1,10 @@
 # Run Question bank from the command line
 
-For the Codex walkthrough, see [Make your first worksheet](../README.md). These commands are for people who want to run the tools directly.
+For the teacher walkthrough, see the [ChatGPT setup guide](../README.md). The commands below run the tools directly.
 
-## Manual installation in Codex
+## Download the files
 
-[Download the ZIP](https://github.com/silasyeem/question-bank/archive/refs/heads/main.zip) and extract it. Copy the whole `transcribe-paper` directory into `~/.codex/skills/`. On Windows, use `%USERPROFILE%\.codex\skills\`. If you set `CODEX_HOME`, use its `skills` folder. Restart Codex after copying the folder.
+[Download the ZIP](https://github.com/silasyeem/question-bank/archive/refs/heads/main.zip) and extract it. Open the extracted repository folder in a terminal.
 
 ## Set up Python
 
