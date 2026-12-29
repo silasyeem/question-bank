@@ -1,0 +1,4 @@
+interface:
+  display_name: "Transcribe Paper"
+  short_description: "Build a searchable exam bank with Word checkout"
+  default_prompt: "Use $transcribe-paper to turn my exam PDF into a searchable question bank and export editable Word worksheets."

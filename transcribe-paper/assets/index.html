@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+  <title>Question bank</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="bank.js"></script>
+  <script defer src="jszip.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.6"/><path d="m15 15 5.5 5.5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<header>
+  <div class="wrap">
+    <h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="4" width="19" height="22" rx="2"/><path d="M4 9v18q0 3 3 3h15M13 10h9m-9 5h9m-9 5h5"/></svg>Question bank</h1>
+    <span id="inventory"></span>
+    <a id="cart" href="#worksheet">Worksheet <span id="total" class="badge">0</span></a>
+  </div>
+</header>
+<div class="wrap workspace">
+  <main id="browse">
+    <div id="filters">
+      <label class="search"><svg aria-hidden="true"><use href="#magnify"/></svg>
+        <input id="search" type="search" placeholder="Search questions, papers or tags" aria-label="Search questions, papers or tags" autocomplete="off">
+      </label>
+      <select id="paper" aria-label="Paper"><option value="">All papers</option></select>
+      <select id="review" aria-label="Answer status">
+        <option value="">All statuses</option>
+        <option value="missing">Missing answers</option>
+        <option value="warnings">With warnings</option>
+      </select>
+      <select id="chapter" aria-label="Chapter"><option value="">All chapters</option></select>
+      <select id="subtopic" aria-label="Subtopic"><option value="">All subtopics</option></select>
+      <select id="concept" aria-label="Concept"><option value="">All concepts</option></select>
+      <select id="skill" aria-label="Skill"><option value="">All skills</option></select>
+    </div>
+    <nav aria-label="Matching questions">
+      <span id="found" role="status"></span>
+      <button class="plain" id="reset">Clear filters</button>
+      <div class="switch" role="group" aria-label="Question display">
+        <button id="original" aria-pressed="true">Original</button>
+        <button id="transcript" aria-pressed="false">Text + SVG</button>
+      </div>
+    </nav>
+    <section id="results" aria-label="Questions"></section>
+    <div class="panel" id="empty" hidden>
+      <h2>No matching questions</h2>
+      <p>Try a shorter search or clear the filters.</p>
+    </div>
+    <div id="pages" hidden>
+      <button id="prev">Previous</button>
+      <span id="page"></span>
+      <button id="next">Next</button>
+    </div>
+  </main>
+  <aside class="panel" id="worksheet" aria-labelledby="heading" tabindex="-1">
+    <div class="sheethead">
+      <h2 id="heading">Worksheet <span id="count" class="badge" aria-live="polite">0</span></h2>
+      <button id="clear" class="plain" hidden>Clear all</button>
+    </div>
+    <label class="name">Worksheet title<input id="title" maxlength="120" placeholder="Worksheet" autocomplete="off"></label>
+    <div id="start">
+      <svg viewBox="0 0 108 86" aria-hidden="true">
+        <rect x="26" y="11" width="51" height="66" rx="4" transform="rotate(-12 52 40)" stroke="#85aa9f" fill="#ebf5ed"/>
+        <rect x="35" y="6" width="51" height="66" rx="4" stroke="#397668" fill="white"/>
+        <path stroke="#397668" d="M44 18h22M44 23h13"/>
+        <path stroke="#8db5aa" d="M45 32h2m5 0h24M45 42h2m5 0h24M45 52h2m5 0h16"/>
+        <circle cx="83" cy="64" r="12" fill="#146452" stroke="none"/><path stroke="white" d="M83 59v10m-5-5h10"/>
+      </svg>
+      <h3>Build your worksheet</h3>
+      <p>Add questions or individual parts from any paper. Arrange them here before downloading.</p>
+    </div>
+    <ol id="list" aria-label="Worksheet order"></ol>
+    <div id="undo" hidden>Worksheet cleared. <button class="plain" id="restore">Undo</button></div>
+    <footer>
+      <button class="primary" id="student" disabled><svg aria-hidden="true"><use href="#save"/></svg>Student copy (.docx)</button>
+      <button id="teacher" disabled><svg aria-hidden="true"><use href="#save"/></svg>Teacher copy (.docx)</button>
+      <p>Only the teacher copy includes answer notes.</p>
+      <p id="status" role="status"></p>
+      <p id="warning" role="alert"></p>
+      <a id="back" href="#browse">Back to questions ↑</a>
+    </footer>
+  </aside>
+</div>
+<template id="card">
+  <article class="panel" tabindex="-1">
+    <div class="cardhead">
+      <div><p class="source"></p><h2></h2></div>
+      <button class="whole primary">+ Add question</button>
+    </div>
+    <div class="tags"></div>
+    <div class="parts" role="group" aria-label="Parts to include" hidden>
+      <strong>Add parts</strong>
+      <span>Includes shared instructions and subparts.</span>
+    </div>
+    <div class="preview"></div>
+    <div class="resources"><button class="zoom plain" aria-pressed="false">Enlarge</button></div>
+    <details class="solution"><summary>Teacher notes</summary></details>
+  </article>
+</template>
+<template id="entry">
+  <li>
+    <span class="order"></span>
+    <div class="entry">
+      <button class="view"><span></span><strong></strong></button>
+      <div class="actions">
+        <button class="up" aria-label="Move up"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button class="down" aria-label="Move down"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+    <button class="remove" aria-label="Remove"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  </li>
+</template>
+</body>
+</html>
