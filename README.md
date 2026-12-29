@@ -6,11 +6,11 @@ The examples are original. Each person supplies their own papers. The browser ru
 
 ## Install in Codex
 
-Accept the GitHub invitation and sign in to GitHub on the computer that will run Codex. Ask Codex to do the following.
+Copy this request into Codex.
 
-> Use $skill-installer to install the transcribe-paper folder from https://github.com/silasyeem/question-bank/tree/main/transcribe-paper. This repository is private.
+> Use $skill-installer to install the transcribe-paper folder from https://github.com/silasyeem/question-bank/tree/main/transcribe-paper
 
-Alternatively, download the repository ZIP while signed in, extract it, and copy the **entire** `transcribe-paper` directory into `~/.codex/skills/` or the corresponding skills directory under `CODEX_HOME`. Keep `scripts`, `assets`, `references` and `requirements.txt` together. Restart Codex to load the skill.
+For a manual installation, [download the ZIP](https://github.com/silasyeem/question-bank/archive/refs/heads/main.zip), extract it, and copy the **entire** `transcribe-paper` directory into `~/.codex/skills/` or the corresponding skills directory under `CODEX_HOME`. Keep `scripts`, `assets`, `references` and `requirements.txt` together. Restart Codex to load the skill.
 
 Attach a paper in a working folder where you want the bank to live. Try this request.
 
