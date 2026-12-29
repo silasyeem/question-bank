@@ -40,6 +40,7 @@ class BankTests(unittest.TestCase):
         self.cli("import", "speed.pdf")
         self.cli("import", "graph.pdf")
         self.cli("verify")
+        self.assertEqual((self.out / "LICENSE.txt").read_bytes(), (SCRIPTS.parents[1] / "LICENSE").read_bytes())
         papers = self.out / "papers"
         items = json.loads((papers / "speed/layout.json").read_text())["pieces"]
         self.assertEqual(len(items), 2)

@@ -20,6 +20,7 @@ from sections import TAGS, digest, notes, pieces, read, validate, write
 import word
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
+BROWSER_FILES = ("index.html", "app.js", "style.css", "jszip.min.js", "LICENSE.txt")
 
 
 def extract(folder, plan):
@@ -182,9 +183,8 @@ def build(root, fresh=None):
         fresh.rename(root / "papers" / fresh.name)
     for folder in papers(root):
         (folder / "word.js.tmp").replace(folder / "word.js")
-    for asset in ASSETS.iterdir():
-        if asset.suffix in {".js", ".css", ".html"}:
-            shutil.copyfile(asset, root / asset.name)
+    for name in BROWSER_FILES:
+        shutil.copyfile(ASSETS / name, root / name)
     script = root / "bank.js.tmp"
     with script.open("w", encoding="utf-8") as f:
         f.write("window.BANK=")
@@ -236,9 +236,9 @@ def verify(root):
         p.name for p in papers(root)
     }:
         raise ValueError("The offline bank changed. Rebuild and check the export.")
-    for asset in ASSETS.iterdir():
-        if asset.suffix in {".js", ".css", ".html"} and digest(asset) != digest(root / asset.name):
-            raise ValueError(f"Rebuild to update {asset.name}.")
+    for name in BROWSER_FILES:
+        if not (root / name).is_file() or digest(ASSETS / name) != digest(root / name):
+            raise ValueError(f"Rebuild to update {name}.")
     failed = []
     for folder in papers(root):
         proof = folder / "proof.json"
