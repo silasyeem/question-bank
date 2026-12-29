@@ -29,6 +29,8 @@ async function run(folder) {
     assert.equal(await page.locator('article .preview img').count(), 1);
     await page.click('article[data-id="trolley/1"] [data-part="b"]');
     await page.click('#list li:last-child .up');
+    await page.fill('#title', 'Motion practice');
+    await page.screenshot({ path: join(folder, 'worksheet.png') });
     await page.fill('#title', 'Motion & graphs <test>');
     await page.reload();
     assert.equal(await page.locator('#list li:first-child').getAttribute('data-id'), 'trolley/1');

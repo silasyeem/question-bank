@@ -1,75 +1,81 @@
 # Question bank
 
-Use **`$transcribe-paper`** to turn a PDF into a searchable question bank. Pick questions across papers, or just part (b) with its shared diagram. Download editable student and teacher worksheets in Word.
+Turn your exam PDFs into a searchable collection of questions. Pick a whole question from one paper and part (b) from another, then download an editable Word worksheet and a teacher copy with answers.
 
-The examples are original. Each person supplies their own papers. The browser runs locally and includes its own copy of JSZip. It needs no server or API key.
+**Start here if you have the Codex desktop app and a PDF.** You can leave the files on this GitHub page alone. Codex will install the tool for you.
 
-## Install in Codex
+## 1. Set up once
 
-Copy this request into Codex.
+1. Create a folder called **My Question Bank** on your computer. Put one exam PDF inside. If you have a marking guide, put it in the same folder.
+2. Open **My Question Bank** as a project in Codex. Start a chat and paste the message below.
 
-> Use $skill-installer to install the transcribe-paper folder from https://github.com/silasyeem/question-bank/tree/main/transcribe-paper
-
-For a manual installation, [download the ZIP](https://github.com/silasyeem/question-bank/archive/refs/heads/main.zip), extract it, and copy the **entire** `transcribe-paper` directory into `~/.codex/skills/` or the corresponding skills directory under `CODEX_HOME`. Keep `scripts`, `assets`, `references` and `requirements.txt` together. Restart Codex to load the skill.
-
-Attach a paper in a working folder where you want the bank to live. Try this request.
-
-> $transcribe-paper Add this PDF to my question bank. Keep the answer spaces, rebuild the graphs with movable labels, and flag any answers that need my review. Give me the offline bank and a sample worksheet.
-
-For later papers, point Codex at the same bank folder. Use a unique ID for each paper. The skill guides the review, tagging and solving. The command-line tools extract layout and drawings and build the bank.
-
-## Try it without an exam paper
-
-Use Python 3.11 or later. The commands below run from the repository root in a macOS or Linux shell. On Windows use `.venv\Scripts\python.exe` in place of `.venv/bin/python`.
-
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r transcribe-paper/requirements.txt
-.venv/bin/python transcribe-paper/scripts/bank.py demo --out demo
+```text
+Use $skill-installer to install the transcribe-paper skill from
+https://github.com/silasyeem/question-bank/tree/main/transcribe-paper
+Tell me when it's installed.
 ```
 
-Open `demo/index.html` in a modern browser. Add **Average speed**, then add **(b)** under **Reading a speed–time graph**. Move the graph to the top of the worksheet. Download both copies. Both retain the graph and parts (i) and (ii). Only the teacher copy includes solutions.
+3. Once Codex confirms the installation, quit and reopen Codex. Start a new chat in **My Question Bank**.
 
-The answer status filter finds missing answers and questions with warnings. Expand **Teacher notes** for the working. Give learners only the student DOCX. The bank folder contains source PDFs and teacher material.
+## 2. Add your first paper
 
-## Import your own PDF
+Paste this into the new chat. You can use it as written, even without a marking guide.
 
-Use a new working directory outside the repository for personal material. Substitute your file path, page range and title. If all pages contain questions, omit `--pages`.
+```text
+$transcribe-paper Turn the exam PDF in this folder into a question bank.
+Set up any tools you need. Save the bank in a folder called bank.
 
-```sh
-.venv/bin/python transcribe-paper/scripts/bank.py plan ../exam.pdf --id motion-1 --title "Motion 1" --pages 2-7 --preview ../previews --out ../motion-1.json
+Separate the questions, tag them by topic and keep the diagrams and
+answer spaces. Let me choose whole questions or parts such as (a) and (b).
+
+Check the answers against the marking guide if there is one.
+Otherwise, work out the answers and flag them for me to review.
+
+When you're done, tell me how many questions you found and open
+bank/index.html in my browser.
 ```
 
-Check the proposed rectangles against the page previews. Review the first and last questions, page breaks, printed numbers and anything that belongs to multiple parts. [Edit the sections](transcribe-paper/references/sections.md) to fix boundaries and supply text for scans. Then run the import.
+Codex may ask permission to download the tools it needs. Once the bank opens, check the question count against the paper. To open it again later, go to **My Question Bank → bank** and double-click **index.html**. Keep the rest of the folder together.
 
-```sh
-.venv/bin/python transcribe-paper/scripts/bank.py import ../exam.pdf --plan ../motion-1.json --out ../my-bank
-.venv/bin/python transcribe-paper/scripts/bank.py verify --out ../my-bank
+## 3. Make your first worksheet
+
+1. Search for a topic, such as `speed`, or select a chapter. Click **+ Add question** on a question you like.
+2. Find another question. Under **Add parts**, click **(b)** to include its shared instructions, diagram and subparts. Click **Clear filters** if you want to browse the other papers.
+3. In **Worksheet**, enter a title and use the arrows to put the questions in order.
+4. Click **Student copy (.docx)** for the worksheet. Click **Teacher copy (.docx)** for a second file with answers and working. Open each download in Word.
+
+![The worksheet panel contains part (b) of a speed–time graph question and a whole question about average speed from another paper.](docs/worksheet.png)
+
+## Add another paper
+
+Open the same Codex project. Put the new PDF in **My Question Bank**, beside the `bank` folder. If you call it `Paper 2.pdf`, you can paste this message directly. Otherwise, change the filename.
+
+```text
+$transcribe-paper Add "Paper 2.pdf" to my existing bank folder.
+Keep my earlier questions and corrections. Reuse the same topic tags
+where they fit. Open the updated bank when you're done.
 ```
 
-Open `../my-bank/index.html`. Use **Original** and **Text + SVG** to compare layouts. After import, edit `../my-bank/papers/motion-1/sections.json` for corrections, tags, solutions or [Word drawing recipes](transcribe-paper/references/figures.md). Rebuild, verify and reload the browser.
+Refresh the browser if the bank is already open. The **All papers** menu now lists both papers.
 
-```sh
-.venv/bin/python transcribe-paper/scripts/bank.py build --out ../my-bank
-.venv/bin/python transcribe-paper/scripts/bank.py verify --out ../my-bank
+## Check or correct a question
+
+Choose **All statuses → With warnings** or **Missing answers** and expand **Teacher notes**. To compare a scan with the transcription, switch between **Original** and **Text + SVG**. Check small details such as minus signs, axis labels and page breaks.
+
+You can ask Codex to fix a single question. Give it the paper name, question number and the change you want.
+
+```text
+$transcribe-paper In Paper 2, question 4(b), the graph is missing
+its time label. Check the original PDF, restore the label as an
+editable text box in Word and update my existing bank.
 ```
 
-## What to check
+## If you get stuck
 
-- The numbering detector assumes one column and ascending question numbers. For scans, multiple columns and unusual numbering, use explicit rectangles and reviewed transcription. The extractor works in greyscale. Check any question where colour carries information.
-- `crops/` holds the original question images. `layout.json` contains the text, coordinates and diagram references. `diagrams/` and `original-diagrams/` pair each traced SVG with its PNG. `word-art/` holds editable figure definitions. `proof.json` records comparisons and file hashes.
-- `verify` checks the saved inputs and browser assets, then renders every display SVG and compares ink in both directions. It requires at least 98% overlap within two pixels at 216 dpi. Inspect the Word file separately. Complex artwork can become freeform outlines. Use a figure recipe when a label or line needs to move independently.
-- `review.json` lists pending checks. Enter confirmed changes in `sections.json`, then rebuild. Keep the bank folder together when moving it. Worksheet selections stay in the current browser if local storage is available.
+- **Codex can't find the skill.** Restart Codex and open a new chat. If it still can't find `$transcribe-paper`, paste the installation message again and ask Codex to check where it installed the skill.
+- **You can't find the bank.** Ask Codex to open `bank/index.html` from your project. If you moved the bank, check that the whole `bank` folder moved with it.
+- **You'd like to practise first.** After step 1, ask Codex to “Use $transcribe-paper to run the built-in demo in a separate demo folder and open demo/index.html.” Try making the two-question worksheet shown above.
 
-## Run the checks
+[Manual setup, command-line tools and tests](docs/command-line.md)
 
-Run `.venv/bin/python -m unittest discover -s tests`. To exercise the browser downloads, first create the demo above, install Node.js and run these commands.
-
-```sh
-npm install --no-save --no-package-lock playwright
-npx playwright install chromium
-node tests/checkout.cjs demo
-.venv/bin/python tests/inspect_checkout.py demo
-```
-
-The browser test checks offline browsing, filters, selection across papers, order, reload and both downloads. The document check inspects the exported files for native grid lines, movable labels, correct part selection and teacher-only answers. The bundled [JSZip](transcribe-paper/assets/jszip.min.js) file includes its MIT licence.
+Licensed under the [GNU AGPLv3](LICENSE). [JSZip](transcribe-paper/assets/jszip.min.js) includes its MIT licence.

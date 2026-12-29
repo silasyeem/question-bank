@@ -1,0 +1,68 @@
+# Run Question bank from the command line
+
+For the Codex walkthrough, see [Make your first worksheet](../README.md). These commands are for people who want to run the tools directly.
+
+## Manual installation in Codex
+
+[Download the ZIP](https://github.com/silasyeem/question-bank/archive/refs/heads/main.zip) and extract it. Copy the whole `transcribe-paper` directory into `~/.codex/skills/`. On Windows, use `%USERPROFILE%\.codex\skills\`. If you set `CODEX_HOME`, use its `skills` folder. Restart Codex after copying the folder.
+
+## Set up Python
+
+Use Python 3.11 or later. The commands below run from the repository root in a macOS or Linux shell. On Windows use `.venv\Scripts\python.exe` in place of `.venv/bin/python`.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r transcribe-paper/requirements.txt
+```
+
+## Try two sample papers
+
+```sh
+.venv/bin/python transcribe-paper/scripts/bank.py demo --out demo
+```
+
+Open `demo/index.html` in a modern browser. Add **Average speed**, then add **(b)** under **Reading a speed–time graph**. Move the graph to the top of the worksheet. Download both copies. Both retain the graph and parts (i) and (ii). Only the teacher copy includes solutions.
+
+The answer status filter finds missing answers and questions with warnings. Expand **Teacher notes** for the working. Give learners only the student DOCX. The bank folder contains source PDFs and teacher material.
+
+## Import your own PDF
+
+Use a new working directory outside the repository for personal material. Substitute your file path, page range and title. If all pages contain questions, omit `--pages`.
+
+```sh
+.venv/bin/python transcribe-paper/scripts/bank.py plan ../exam.pdf --id motion-1 --title "Motion 1" --pages 2-7 --preview ../previews --out ../motion-1.json
+```
+
+Check the proposed rectangles against the page previews. Review the first and last questions, page breaks, printed numbers and anything that belongs to multiple parts. [Edit the sections](../transcribe-paper/references/sections.md) to fix boundaries and supply text for scans. Then run the import.
+
+```sh
+.venv/bin/python transcribe-paper/scripts/bank.py import ../exam.pdf --plan ../motion-1.json --out ../my-bank
+.venv/bin/python transcribe-paper/scripts/bank.py verify --out ../my-bank
+```
+
+Open `../my-bank/index.html`. Use **Original** and **Text + SVG** to compare layouts. After import, edit `../my-bank/papers/motion-1/sections.json` for corrections, tags, solutions or [Word drawing recipes](../transcribe-paper/references/figures.md). Rebuild, verify and reload the browser.
+
+```sh
+.venv/bin/python transcribe-paper/scripts/bank.py build --out ../my-bank
+.venv/bin/python transcribe-paper/scripts/bank.py verify --out ../my-bank
+```
+
+## What to check
+
+- The numbering detector assumes one column and ascending question numbers. For scans, multiple columns and unusual numbering, use explicit rectangles and reviewed transcription. The extractor works in greyscale. Check any question where colour carries information.
+- `crops/` holds the original question images. `layout.json` contains the text, coordinates and diagram references. `diagrams/` and `original-diagrams/` pair each traced SVG with its PNG. `word-art/` holds editable figure definitions. `proof.json` records comparisons and file hashes.
+- `verify` checks the saved inputs and browser assets, then renders every display SVG and compares ink in both directions. It requires at least 98% overlap within two pixels at 216 dpi. Inspect the Word file separately. Complex artwork can become freeform outlines. Use a figure recipe when a label or line needs to move independently.
+- `review.json` lists pending checks. Enter confirmed changes in `sections.json`, then rebuild. Keep the bank folder together when moving it. Worksheet selections stay in the current browser if local storage is available.
+
+## Run the checks
+
+Run `.venv/bin/python -m unittest discover -s tests`. To exercise the browser downloads, first create the demo above, install Node.js and run these commands.
+
+```sh
+npm install --no-save --no-package-lock playwright
+npx playwright install chromium
+node tests/checkout.cjs demo
+.venv/bin/python tests/inspect_checkout.py demo
+```
+
+The browser test checks offline browsing, filters, selection across papers, order, reload and both downloads. The document check inspects the exported files for native grid lines, movable labels, correct part selection and teacher-only answers.

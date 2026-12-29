@@ -18,3 +18,5 @@ node_modules/
 /bank/
 /work/
 /output/
+
+!/docs/worksheet.png
